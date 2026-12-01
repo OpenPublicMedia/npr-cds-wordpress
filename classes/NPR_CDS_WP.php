@@ -701,16 +701,19 @@ class NPR_CDS_WP {
 				} elseif ( is_plugin_active('molongui-authorship/molongui-authorship.php') ) {
 					if ( !empty( $by_lines ) ) {
 						foreach ( $by_lines as $bk => $bl ) {
-							$auth_type = 'guest';
 							$search_author = \Molongui\Authorship\Admin\Admin_Post::search_authors( $bl['name'] );
 							if ( !empty( $search_author ) ) {
-								$first = reset( $search_author );
-								if ( $first->type !== 'Guest author' ) {
-									$auth_type = 'user';
-								}
-								add_post_meta( $post_id, '_molongui_author', $auth_type . '-' . $first->ID );
-								if ( $bk === 0 ) {
-									add_post_meta( $post_id, '_molongui_main_author', $auth_type . '-' . $first->ID );
+								foreach ( $search_author as $sa ) {
+									$auth_type = 'guest';
+									if ( str_contains( $sa->display_name, $bl['name'] ) ) {
+										if ( $sa->type !== 'Guest author' ) {
+											$auth_type = 'user';
+										}
+										add_post_meta( $post_id, '_molongui_author', $auth_type . '-' . $sa->ID );
+										if ( $bk === 0 ) {
+											add_post_meta( $post_id, '_molongui_main_author', $auth_type . '-' . $sa->ID );
+										}
+									}
 								}
 							} else {
 								$postarr = [
