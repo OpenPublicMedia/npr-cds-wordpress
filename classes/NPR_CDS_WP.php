@@ -294,6 +294,15 @@ class NPR_CDS_WP {
 							foreach ( $byl_current->bylineDocuments as $byl_doc ) {
 								$byl_data = $this->get_document( $byl_doc->href );
 								$byl_link = '';
+								if ( is_wp_error( $byl_data ) ) {
+									npr_cds_error_log( "Error pulling " . $byl_doc->href . " from CDS document " . $story->id . ": " . implode( ' | ', $byl_data->get_error_messages() )  );
+									if ( !empty( $byl_current->name ) ) {
+										$by_lines[] = [
+											'name' => trim( $byl_current->name )
+										];
+									}
+									continue;
+								}
 								if ( !empty( $byl_data->webPages ) ) {
 									foreach ( $byl_data->webPages as $byl_web ) {
 										if ( !empty( $byl_web->rels ) && in_array( 'canonical', $byl_web->rels ) ) {
@@ -701,6 +710,9 @@ class NPR_CDS_WP {
 				} elseif ( is_plugin_active('molongui-authorship/molongui-authorship.php') ) {
 					if ( !empty( $by_lines ) ) {
 						foreach ( $by_lines as $bk => $bl ) {
+							if ( empty( $bl['name'] ) ) {
+								continue;
+							}
 							$search_author = \Molongui\Authorship\Admin\Admin_Post::search_authors( $bl['name'] );
 							if ( !empty( $search_author ) ) {
 								foreach ( $search_author as $sa ) {

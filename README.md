@@ -7,8 +7,8 @@ A collection of tools for publishing from and to NPR's Content Distribution Serv
 - Requires at least: 4.0
 - Tested up to: 7.1.4
 - Requires PHP: 8.0
-- Version: 1.5.10
-- Stable tag: 1.5.10
+- Version: 1.5.11
+- Stable tag: 1.5.11
 - Author: Open Public Media
 - Author URI: https://github.com/OpenPublicMedia/
 - License: GPLv2
@@ -81,6 +81,10 @@ Viewing Stories Uploaded to the CDS
 
 ## Changelog
 <!-- copy from readme.txt to here -->
+### V.1.5.11
+* Bug fixes for Molongui Authorship plugin. When trying to match CDS bylines with existing guest authors, the plugin was naively attaching the first result, which could be wrong. Now, the plugin will loop through the provided results and make sure they match (assuming that the byline name is not blank).
+* Adding error handling for imported stories with non-existent reference bylines. Stories submitted to the CDS from Grove sites typically store their bylines as the `reference-byline` asset type, which links to a `biography` document. However, if the `biography` document returns a 404 error, the byline will be skipped instead of adding a blank entry into the `bylines` array.
+
 ### V.1.5.10
 * Adding support for the Molongui Authorship plugin. Bylines are properly mapped when exporting the CDS. When importing from the CDS, the plugin will attempt to find an existing author and attach it to the story. If no author exists, then the plugin will create a new guest author.
 
