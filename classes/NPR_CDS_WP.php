@@ -713,18 +713,47 @@ class NPR_CDS_WP {
 							if ( empty( $bl['name'] ) ) {
 								continue;
 							}
+							$auth_type = 'guest';
 							$search_author = \Molongui\Authorship\Admin\Admin_Post::search_authors( $bl['name'] );
 							if ( !empty( $search_author ) ) {
+								$author_temp = [];
 								foreach ( $search_author as $sa ) {
-									$auth_type = 'guest';
-									if ( str_contains( $sa->display_name, $bl['name'] ) ) {
+									$score = 0;
+									if ( $sa->display_name === $bl['name'] ) {
+										$score += 100;
 										if ( $sa->type !== 'Guest author' ) {
-											$auth_type = 'user';
+											$score += 25;
 										}
-										add_post_meta( $post_id, '_molongui_author', $auth_type . '-' . $sa->ID );
-										if ( $bk === 0 ) {
-											add_post_meta( $post_id, '_molongui_main_author', $auth_type . '-' . $sa->ID );
+									} elseif ( str_contains( $sa->display_name, $bl['name'] ) ) {
+										$score += 50;
+										if ( $sa->type !== 'Guest author' ) {
+											$score += 25;
 										}
+									}
+									if ( $score > 0 ) {
+										if ( empty( $author_temp[ $score ] ) ) {
+											$author_temp[ $score ] = $sa;
+										} else {
+											$placed = false;
+											while ( $placed === false ) {
+												if ( empty( $author_temp[ $score ] ) ) {
+													$author_temp[ $score ] = $sa;
+													$placed = true;
+												}
+												$score--;
+											}
+										}
+									}
+								}
+								if ( !empty( $author_temp ) ) {
+									krsort( $author_temp, SORT_NUMERIC );
+									$first = reset( $author_temp );
+									if ( $first->type !== 'Guest author' ) {
+										$auth_type = 'user';
+									}
+									add_post_meta( $post_id, '_molongui_author', $auth_type . '-' . $first->ID );
+									if ( $bk === 0 ) {
+										add_post_meta( $post_id, '_molongui_main_author', $auth_type . '-' . $first->ID );
 									}
 								}
 							} else {
@@ -1328,7 +1357,7 @@ class NPR_CDS_WP {
 						if ( in_array( 'hls', $asset_current->enclosures[0]->rels ) ) {
 							$returnary['has_video_streaming'] = true;
 							$video_asset = '<video id="'. $asset_current->id .'" controls></video>' .
-								'<script>' .
+				               '<script>' .
 									'let video = document.getElementById("' . $asset_current->id . '");' .
 									'if (Hls.isSupported()) {' .
 										'let hls = new Hls();' .
