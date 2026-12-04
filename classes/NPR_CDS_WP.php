@@ -699,6 +699,9 @@ class NPR_CDS_WP {
 					$coauthor_terms = [];
 					if ( !empty( $by_lines ) ) {
 						foreach ( $by_lines as $bl ) {
+							if ( empty( $bl['name'] ) ) {
+								continue;
+							}
 							$search_author = $coauthors_plus->search_authors( $bl['name'], [] );
 							if ( !empty( $search_author ) ) {
 								reset( $search_author );
